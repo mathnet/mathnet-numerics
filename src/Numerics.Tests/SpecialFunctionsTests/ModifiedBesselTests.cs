@@ -95,6 +95,7 @@ namespace MathNet.Numerics.Tests.SpecialFunctionsTests
         public void BesselK0Exact(double x, double expected)
         {
             AssertHelpers.AlmostEqualRelative(expected, SpecialFunctions.BesselK0(x), 14);
+            AssertHelpers.AlmostEqualRelative(expected * Math.Exp(x), SpecialFunctions.BesselK0e(x), 14);
         }
 
         [Test]

@@ -231,7 +231,7 @@ namespace MathNet.Numerics
             if (x <= 2.0)
             {
                 double y = x * x - 2.0;
-                return Evaluate.ChebyshevA(BesselK0A, y) - Math.Log(0.5 * x) * BesselI0(x) * Math.Exp(x);
+                return (Evaluate.ChebyshevA(BesselK0A, y) - Math.Log(0.5 * x) * BesselI0(x)) * Math.Exp(x);
             }
 
             double x1 = 8.0 / x - 2.0;
