@@ -407,6 +407,7 @@ namespace MathNet.Numerics.Tests.DistributionTests.Continuous
         [TestCase(10, double.PositiveInfinity, 0.0, 0.0)]
         [TestCase(10, double.PositiveInfinity, 1.0, 0.0)]
         [TestCase(10, double.PositiveInfinity, 10.0, 1.0)]
+        [TestCase(0.01, 1.0, 1.8309524563808333e-16, 0.69999999999999995516055819320770364450042044178075)]
         public void ValidateCumulativeDistribution(double shape, double invScale, double x, double cdf)
         {
             var gamma = new Gamma(shape, invScale);

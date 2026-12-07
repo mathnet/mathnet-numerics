@@ -308,6 +308,7 @@ namespace MathNet.Numerics.Tests.DistributionTests.Continuous
         [TestCase(10000.0, 1.0, 0.0)]
         [TestCase(10000.0, 7500.0, 3.3640453687878842514e-84)]
         [TestCase(20000.0, 1.0, 0.0)]
+        [TestCase(0.1, 1.1689264114573042e-20, 0.10000000000000000549500111203871928531115263709196)]
         public void ValidateCumulativeDistribution(double dof, double x, double expected)
         {
             var chiSquared = new ChiSquared(dof);
