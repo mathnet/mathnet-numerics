@@ -269,9 +269,9 @@ namespace MathNet.Numerics
                 throw new ArgumentOutOfRangeException(nameof(x), "Value must not be negative (zero is ok).");
             }
 
-            if (a.AlmostEqual(0.0))
+            if (a == 0d)
             {
-                if (x.AlmostEqual(0.0))
+                if (x == 0d)
                 {
                     //use right hand limit value because so that regularized upper/lower gamma definition holds.
                     return 1d;
@@ -280,7 +280,7 @@ namespace MathNet.Numerics
                 return 1d;
             }
 
-            if (x.AlmostEqual(0.0))
+            if (x == 0d)
             {
                 return 0d;
             }

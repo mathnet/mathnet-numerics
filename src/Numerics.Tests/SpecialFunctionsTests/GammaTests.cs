@@ -132,6 +132,10 @@ namespace MathNet.Numerics.Tests.SpecialFunctionsTests
         [TestCase(1000, 10000, 1.0, 14)]
         [TestCase(1e+50, 1e+48, 0.0, 14)]
         [TestCase(1e+50, 1e+52, 1.0, 14)]
+        [TestCase(0.01, 1.8309524563808333e-16, 0.69999999999999995516055819320770364450042044178075, 13)]
+        [TestCase(0.05, 5.8446320572865211e-21, 0.10000000000000000549500111203871928531115263709196, 13)]
+        [TestCase(0.5, 1e-20, 1.1283791670955125429484447020248878177640724588563e-10, 13)]
+        [TestCase(1e-15, 1e-300, 0.99999999999930980168776692596008077008938816224940, 13)]
         public void GammaLowerRegularized(double a, double x, double y, int digits)
         {
             AssertHelpers.AlmostEqualRelative(y, SpecialFunctions.GammaLowerRegularized(a, x), digits);
@@ -217,6 +221,8 @@ namespace MathNet.Numerics.Tests.SpecialFunctionsTests
         [TestCase(1000, 10000, 0.0, 14)]
         [TestCase(1e+50, 1e+48, 1.0, 14)]
         [TestCase(1e+50, 1e+52, 0.0, 14)]
+        [TestCase(0.01, 1.8309524563808333e-16, 0.30000000000000004483944180679229635549957955821925, 13)]
+        [TestCase(0.05, 5.8446320572865211e-21, 0.89999999999999999450499888796128071468884736290804, 13)]
         public void GammaUpperRegularized(double a, double x, double f, int digits)
         {
             AssertHelpers.AlmostEqualRelative(f, SpecialFunctions.GammaUpperRegularized(a, x), digits);
