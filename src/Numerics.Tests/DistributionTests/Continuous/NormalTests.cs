@@ -260,6 +260,19 @@ namespace MathNet.Numerics.Tests.DistributionTests.Continuous
             }
         }
 
+        [TestCase(7.2e307, 0.0)]
+        [TestCase(1e308, 0.5)]
+        [TestCase(double.MaxValue, 1.0)]
+        public void DensitySupportsVeryLargeStandardDeviation(double sdev, double z)
+        {
+            var x = z * sdev;
+            var expected = Normal.PDF(0.0, 1.0, z);
+            var normal = Normal.WithMeanStdDev(0.0, sdev);
+
+            Assert.AreEqual(expected, Normal.PDF(0.0, sdev, x) * sdev, 2e-15);
+            Assert.AreEqual(expected, normal.Density(x) * sdev, 2e-15);
+        }
+
         /// <summary>
         /// Validate density log.
         /// </summary>

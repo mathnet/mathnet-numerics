@@ -239,8 +239,7 @@ namespace MathNet.Numerics.Distributions
         /// <seealso cref="PDF"/>
         public double Density(double x)
         {
-            var d = (x - _mean)/_stdDev;
-            return Math.Exp(-0.5*d*d)/(Constants.Sqrt2Pi*_stdDev);
+            return DensityUnchecked(_mean, _stdDev, x);
         }
 
         /// <summary>
@@ -424,8 +423,18 @@ namespace MathNet.Numerics.Distributions
                 throw new ArgumentException("Invalid parametrization for the distribution.");
             }
 
+            return DensityUnchecked(mean, stddev, x);
+        }
+
+        static double DensityUnchecked(double mean, double stddev, double x)
+        {
             var d = (x - mean)/stddev;
-            return Math.Exp(-0.5*d*d)/(Constants.Sqrt2Pi*stddev);
+            var numerator = Math.Exp(-0.5*d*d);
+            var denominator = Constants.Sqrt2Pi*stddev;
+            // An overflowing denominator can hide a representable subnormal density.
+            return double.IsPositiveInfinity(denominator)
+                ? (numerator/Constants.Sqrt2Pi)/stddev
+                : numerator/denominator;
         }
 
         /// <summary>
