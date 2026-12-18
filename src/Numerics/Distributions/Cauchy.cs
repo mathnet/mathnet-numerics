@@ -215,8 +215,7 @@ namespace MathNet.Numerics.Distributions
         /// <seealso cref="InvCDF"/>
         public double InverseCumulativeDistribution(double p)
         {
-            return p <= 0.0 ? double.NegativeInfinity : p >= 1.0 ? double.PositiveInfinity
-                : _location + _scale*Math.Tan((p - 0.5)*Constants.Pi);
+            return InvCDFUnchecked(_location, _scale, p);
         }
 
         /// <summary>
@@ -341,8 +340,35 @@ namespace MathNet.Numerics.Distributions
                 throw new ArgumentException("Invalid parametrization for the distribution.");
             }
 
-            return p <= 0.0 ? double.NegativeInfinity : p >= 1.0 ? double.PositiveInfinity
-                : location + scale*Math.Tan((p - 0.5)*Constants.Pi);
+            return InvCDFUnchecked(location, scale, p);
+        }
+
+        static double InvCDFUnchecked(double location, double scale, double p)
+        {
+            if (p <= 0.0)
+            {
+                return double.NegativeInfinity;
+            }
+
+            if (p >= 1.0)
+            {
+                return double.PositiveInfinity;
+            }
+
+            if ((p < 0.25 || p > 0.75) && !double.IsInfinity(location))
+            {
+                // Use cotangent of the small tail angle instead of tangent near its pole.
+                double tail = p < 0.5 ? p : 1.0 - p;
+                const double smallestNormal = 2.2250738585072014e-308;
+                const double normalize = 1L << 54;
+                // For a subnormal angle, tan(x) rounds to x. Scale before multiplying by pi.
+                double offset = tail < smallestNormal
+                    ? (scale * normalize) / ((tail * normalize) * Constants.Pi)
+                    : scale / Math.Tan(tail * Constants.Pi);
+                return p < 0.5 ? location - offset : location + offset;
+            }
+
+            return location + scale*Math.Tan((p - 0.5)*Constants.Pi);
         }
 
         /// <summary>
