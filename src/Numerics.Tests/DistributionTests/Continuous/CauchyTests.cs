@@ -297,5 +297,32 @@ namespace MathNet.Numerics.Tests.DistributionTests.Continuous
                 Assert.AreEqual(x, Cauchy.InvCDF(location, scale, expected), 1e-12);
             }
         }
+        // Reference values are rounded from a high-precision evaluation at the exact double inputs.
+        [TestCase(0.0, 1.0, 1e-12, -318309886183.79065)]
+        [TestCase(0.0, 1.0, 1e-15, -318309886183790.6)]
+        [TestCase(7.0, 3.0, 0.9999999999999999, 8601241708833995.0)]
+        [TestCase(0.0, double.Epsilon, double.Epsilon, -0.3183098861837907)]
+        [TestCase(0.0, 1e-308, 1e-310, -31.830988618379163)]
+        public void InverseCumulativeDistributionRetainsTailAccuracy(double location, double scale, double probability, double expected)
+        {
+            const double relativeTolerance = 2e-15;
+            var distribution = new Cauchy(location, scale);
+
+            Assert.That(distribution.InverseCumulativeDistribution(probability), Is.EqualTo(expected).Within(Math.Abs(expected) * relativeTolerance));
+            Assert.That(Cauchy.InvCDF(location, scale, probability), Is.EqualTo(expected).Within(Math.Abs(expected) * relativeTolerance));
+        }
+
+        [TestCase(-1.0, double.NegativeInfinity)]
+        [TestCase(0.0, double.NegativeInfinity)]
+        [TestCase(0.5, 7.0)]
+        [TestCase(1.0, double.PositiveInfinity)]
+        [TestCase(2.0, double.PositiveInfinity)]
+        [TestCase(double.NaN, double.NaN)]
+        public void InverseCumulativeDistributionPreservesSpecialProbabilities(double probability, double expected)
+        {
+            Assert.That(new Cauchy(7.0, 3.0).InverseCumulativeDistribution(probability), Is.EqualTo(expected));
+            Assert.That(Cauchy.InvCDF(7.0, 3.0, probability), Is.EqualTo(expected));
+        }
+
     }
 }
