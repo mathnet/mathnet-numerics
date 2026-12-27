@@ -65,9 +65,22 @@ namespace MathNet.Numerics.Tests.SpecialFunctionsTests
         [TestCase(5.5, 52.34277778455352018114900849241819367949013237611424488006401, 13)]
         [TestCase(10.1, 454760.7514415859508673358368319076190405047458218916492282448, 12)]
         [TestCase(150 + 1.0e-12, 3.8089226376496421386707466577615064443807882167327097140e+260, 12)]
+        [TestCase(169.8, 1.5295027817279060793455547492522e+304, 12)]
+        [TestCase(171.0, 7.2574156153079989673967282111293e+306, 12)]
+        [TestCase(171.624, 1.7942117599248103592101698211430e+308, 12)]
+        [TestCase(171.625, double.PositiveInfinity, 12)]
         public void Gamma(double z, double expected, int decimalPlaces)
         {
             AssertHelpers.AlmostEqualRelative(expected, SpecialFunctions.Gamma(z), decimalPlaces);
+        }
+
+        [TestCase(-169.5, 5.6482208842233254717513126809835e-306)]
+        [TestCase(-170.5, -3.3127395215386073148101540650930e-308)]
+        [TestCase(-171.5, 1.9316265431711996004723930408705e-310)]
+        public void GammaPreservesSmallReflectedValues(double z, double expected)
+        {
+            // Compare the ratio so that a result of zero cannot pass an absolute tolerance near zero.
+            AssertHelpers.AlmostEqualRelative(1.0, SpecialFunctions.Gamma(z) / expected, 12);
         }
 
         [TestCase(double.NaN, double.NaN, 14)]
