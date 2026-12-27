@@ -125,6 +125,18 @@ namespace MathNet.Numerics
         /// </remarks>
         public static double Gamma(double z)
         {
+            double exponent = Math.Abs(z - 0.5);
+            double basis = (exponent + GammaR) / Math.E;
+            double power = Math.Pow(basis, exponent);
+
+            // The power can overflow before the Lanczos coefficient brings the result into range.
+            // Apply two half powers separately, including in the reflected quotient.
+            bool split = double.IsPositiveInfinity(power);
+            if (split)
+            {
+                power = Math.Pow(basis, exponent / 2);
+            }
+
             if (z < 0.5)
             {
                 double s = GammaDk[0];
@@ -133,10 +145,8 @@ namespace MathNet.Numerics
                     s += GammaDk[i]/(i - z);
                 }
 
-                return Math.PI/(Math.Sin(Math.PI*z)
-                                *s
-                                *Constants.TwoSqrtEOverPi
-                                *Math.Pow((0.5 - z + GammaR)/Math.E, 0.5 - z));
+                double result = Math.PI / (Math.Sin(Math.PI * z) * s * Constants.TwoSqrtEOverPi * power);
+                return split ? result / power : result;
             }
             else
             {
@@ -146,7 +156,8 @@ namespace MathNet.Numerics
                     s += GammaDk[i]/(z + i - 1.0);
                 }
 
-                return s*Constants.TwoSqrtEOverPi*Math.Pow((z - 0.5 + GammaR)/Math.E, z - 0.5);
+                double result = s * Constants.TwoSqrtEOverPi * power;
+                return split ? result * power : result;
             }
         }
 
