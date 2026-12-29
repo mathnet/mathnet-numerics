@@ -253,6 +253,36 @@ namespace MathNet.Numerics.Tests.StatisticsTests
         }
 
         [Test]
+        public void ConstantWindowsHaveZeroVarianceAfterSliding()
+        {
+            var ms = new MovingStatistics(5);
+            foreach (var value in new[] { 1.0, 2.0, 3.0, 4.0, 3.0, 2.0, 1.0 })
+            {
+                ms.PushRange(Enumerable.Repeat(value, ms.WindowSize));
+
+                Assert.AreEqual(0.0, ms.Variance);
+                Assert.AreEqual(0.0, ms.PopulationVariance);
+                Assert.AreEqual(0.0, ms.StandardDeviation);
+                Assert.AreEqual(0.0, ms.PopulationStandardDeviation);
+                Assert.AreEqual(value, ms.Mean);
+            }
+        }
+
+        [Test]
+        public void SmallDifferencesAfterAConstantWindowArePreserved()
+        {
+            var ms = new MovingStatistics(5, Enumerable.Repeat(1.0, 5));
+            ms.PushRange(Enumerable.Repeat(2.0, ms.WindowSize));
+            var fresh = new MovingStatistics(5, Enumerable.Repeat(2.0, 5));
+
+            ms.Push(2.0 + 1e-8);
+            fresh.Push(2.0 + 1e-8);
+
+            Assert.That(ms.Variance, Is.Positive);
+            Assert.AreEqual(fresh.Variance, ms.Variance);
+        }
+
+        [Test]
         public void MovingAverageEmptyData()
         {
             var average = new double[0].MovingAverage(10).ToArray();

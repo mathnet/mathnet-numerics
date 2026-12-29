@@ -308,6 +308,13 @@ namespace MathNet.Numerics.Statistics
                 _max = value > _max ? value : _oldValues.Maximum();
                 _min = value < _min ? value : _oldValues.Minimum();
             }
+
+            // A constant window has exact moments, even if the sliding updates accumulated roundoff.
+            if (_min == _max)
+            {
+                _m1 = value;
+                _m2 = 0;
+            }
         }
 
         /// <summary>
