@@ -961,6 +961,21 @@ namespace MathNet.Numerics.Tests.StatisticsTests
             Assert.That(new RunningStatistics(new[] { 2d }).Mean, Is.Not.NaN);
         }
 
+        [TestCase(50000)]
+        [TestCase(int.MinValue)]
+        public void RootMeanSquareOfLargeIntegersDoesNotOverflow(int value)
+        {
+            Assert.That(ArrayStatistics.RootMeanSquare(new[] { value }), Is.EqualTo(Math.Abs((double)value)));
+        }
+
+        [Test]
+        public void VarianceOfLargeIntegersDoesNotOverflow()
+        {
+            var data = new[] { int.MaxValue - 1, int.MaxValue };
+            Assert.That(ArrayStatistics.Variance(data), Is.EqualTo(0.5));
+            Assert.That(ArrayStatistics.PopulationVariance(data), Is.EqualTo(0.25));
+        }
+
         [Test]
         public void RootMeanSquareOfEmptyMustBeNaN()
         {

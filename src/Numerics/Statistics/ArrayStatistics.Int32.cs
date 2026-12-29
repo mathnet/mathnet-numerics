@@ -115,7 +115,7 @@ namespace MathNet.Numerics.Statistics
             for (int i = 1; i < samples.Length; i++)
             {
                 t += samples[i];
-                double diff = ((i + 1) * samples[i]) - t;
+                double diff = ((i + 1.0) * samples[i]) - t;
                 variance += (diff * diff) / ((i + 1.0) * i);
             }
 
@@ -140,7 +140,7 @@ namespace MathNet.Numerics.Statistics
             for (int i = 1; i < population.Length; i++)
             {
                 t += population[i];
-                double diff = ((i + 1) * population[i]) - t;
+                double diff = ((i + 1.0) * population[i]) - t;
                 variance += (diff * diff) / ((i + 1.0) * i);
             }
 
@@ -267,7 +267,7 @@ namespace MathNet.Numerics.Statistics
             ulong m = 0;
             for (int i = 0; i < data.Length; i++)
             {
-                mean += (data[i] * data[i] - mean) / ++m;
+                mean += ((double)data[i] * data[i] - mean) / ++m;
             }
 
             return Math.Sqrt(mean);
