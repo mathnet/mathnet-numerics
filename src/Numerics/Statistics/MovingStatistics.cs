@@ -43,6 +43,7 @@ namespace MathNet.Numerics.Statistics
         long _count;
         long _totalCountOffset;
         int _lastIndex;
+        int _finiteStart;
         int _lastNaNTimeToLive;
         int _lastPosInfTimeToLive;
         int _lastNegInfTimeToLive;
@@ -245,30 +246,35 @@ namespace MathNet.Numerics.Statistics
         {
             DecrementTimeToLive();
 
+            // Non-finite values occupy a slot even while the finite moments restart.
+            var oldValue = UpdateWindow(value);
+
             if (double.IsNaN(value))
             {
+                // No earlier value will still be visible when this NaN expires.
+                _min = double.PositiveInfinity;
+                _max = double.NegativeInfinity;
                 _lastNaNTimeToLive = _windowSize;
-                Reset(double.PositiveInfinity, double.NegativeInfinity);
+                ResetMoments();
                 return;
             }
 
             if (double.IsPositiveInfinity(value))
             {
                 _lastPosInfTimeToLive = _windowSize;
-                Reset(_min, double.NegativeInfinity);
+                ResetMoments();
                 return;
             }
 
             if (double.IsNegativeInfinity(value))
             {
                 _lastNegInfTimeToLive = _windowSize;
-                Reset(double.PositiveInfinity, _max);
+                ResetMoments();
                 return;
             }
 
             if (_count < _windowSize)
             {
-                _oldValues[_count] = value;
                 _count++;
                 var d = value - _m1;
                 var s = d / _count;
@@ -276,20 +282,9 @@ namespace MathNet.Numerics.Statistics
 
                 _m1 += s;
                 _m2 += t;
-
-                if (value < _min)
-                {
-                    _min = value;
-                }
-
-                if (value > _max)
-                {
-                    _max = value;
-                }
             }
             else
             {
-                var oldValue = _oldValues[_lastIndex];
                 var d = value - oldValue;
                 var s = d / _count;
                 var oldM1 = _m1;
@@ -298,15 +293,6 @@ namespace MathNet.Numerics.Statistics
                 var x = (value - _m1 + oldValue - oldM1);
                 var t = d * x;
                 _m2 += t;
-
-                _oldValues[_lastIndex] = value;
-                _lastIndex++;
-                if (_lastIndex == WindowSize)
-                {
-                    _lastIndex = 0;
-                }
-                _max = value > _max ? value : _oldValues.Maximum();
-                _min = value < _min ? value : _oldValues.Minimum();
             }
         }
 
@@ -339,13 +325,77 @@ namespace MathNet.Numerics.Statistics
             }
         }
 
-        void Reset(double min, double max)
+        double UpdateWindow(double value)
         {
+            var oldValue = _oldValues[_lastIndex];
+            _oldValues[_lastIndex] = value;
+            _lastIndex++;
+            if (_lastIndex == _windowSize)
+            {
+                _lastIndex = 0;
+            }
+
+            var full = Count >= _windowSize && _lastNaNTimeToLive == 0;
+            if (full && oldValue == value && value != 0.0)
+            {
+                return oldValue;
+            }
+
+            // Another live infinity of the same sign still supplies its extremum.
+            var lostExtremum = (oldValue == _min && _lastNegInfTimeToLive == 0)
+                || (oldValue == _max && _lastPosInfTimeToLive == 0);
+            var possibleZeroTie = _count == _windowSize && (_min == 0.0 || _max == 0.0)
+                && (value == 0.0 || double.IsInfinity(value));
+            if (full && (lostExtremum || possibleZeroTie))
+            {
+                // In a tie, keep the same sign of zero as a fresh window.
+                // During refill start with the oldest live sample. Once full,
+                // scan from the first slot of the current finite run.
+                var refilling = _count < _windowSize || double.IsInfinity(value);
+                RecomputeExtrema(refilling ? _lastIndex : _finiteStart);
+            }
+            else
+            {
+                UpdateExtrema(value);
+            }
+
+            return oldValue;
+        }
+
+        void RecomputeExtrema(int start)
+        {
+            _min = double.PositiveInfinity;
+            _max = double.NegativeInfinity;
+            for (int i = start; i < _windowSize; i++)
+            {
+                UpdateExtrema(_oldValues[i]);
+            }
+            for (int i = 0; i < start; i++)
+            {
+                UpdateExtrema(_oldValues[i]);
+            }
+        }
+
+        void UpdateExtrema(double value)
+        {
+            if (value < _min)
+            {
+                _min = value;
+            }
+
+            if (value > _max)
+            {
+                _max = value;
+            }
+        }
+
+        void ResetMoments()
+        {
+            _finiteStart = _lastIndex;
             _totalCountOffset += _count + 1;
             _count = 0;
             _m1 = 0;
-            _max = max;
-            _min = min;
+            _m2 = 0;
         }
     }
 }

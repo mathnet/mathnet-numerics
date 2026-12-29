@@ -186,6 +186,92 @@ namespace MathNet.Numerics.Tests.StatisticsTests
             Assert.That(ms.StandardDeviation, Is.Not.EqualTo(double.PositiveInfinity));
         }
 
+        [TestCase(double.NaN)]
+        [TestCase(double.PositiveInfinity)]
+        [TestCase(double.NegativeInfinity)]
+        public void MomentsRecoverAfterNonFiniteValueLeavesWindow(double value)
+        {
+            var ms = new MovingStatistics(3, new[] { 1.0, 5.0, 9.0, value, 2.0, 3.0, 4.0 });
+
+            Assert.AreEqual(3.0, ms.Mean);
+            Assert.AreEqual(1.0, ms.Variance);
+            Assert.AreEqual(1.0, ms.StandardDeviation);
+            Assert.AreEqual(2.0 / 3.0, ms.PopulationVariance);
+            Assert.AreEqual(Math.Sqrt(2.0 / 3.0), ms.PopulationStandardDeviation);
+        }
+
+        [TestCase(double.NaN)]
+        [TestCase(double.PositiveInfinity)]
+        [TestCase(double.NegativeInfinity)]
+        public void OldestValueIsRemovedAfterRefillingWindow(double value)
+        {
+            var ms = new MovingStatistics(3, new[] { 1.0, 5.0, 9.0, 2.0, value, 1.0, 2.0, 3.0 });
+            ms.Push(4.0);
+
+            Assert.AreEqual(3.0, ms.Mean);
+            Assert.AreEqual(1.0, ms.Variance);
+            Assert.AreEqual(2.0, ms.Minimum);
+            Assert.AreEqual(4.0, ms.Maximum);
+        }
+
+        [Test]
+        public void MinimumTracksWindowAcrossPositiveInfinity()
+        {
+            var ms = new MovingStatistics(3, new[] { 1.0, 5.0, 9.0, double.PositiveInfinity });
+            Assert.AreEqual(5.0, ms.Minimum);
+            ms.Push(20.0);
+            Assert.AreEqual(9.0, ms.Minimum);
+            ms.PushRange(new[] { 30.0, 40.0 });
+            Assert.AreEqual(20.0, ms.Minimum);
+        }
+
+        [Test]
+        public void MaximumTracksWindowAcrossNegativeInfinity()
+        {
+            var ms = new MovingStatistics(3, new[] { 9.0, 5.0, 1.0, double.NegativeInfinity });
+            Assert.AreEqual(5.0, ms.Maximum);
+            ms.Push(-20.0);
+            Assert.AreEqual(1.0, ms.Maximum);
+            ms.PushRange(new[] { -30.0, -40.0 });
+            Assert.AreEqual(-20.0, ms.Maximum);
+        }
+
+        [Test]
+        public void ReplacingZeroUpdatesTheSignOfBothExtrema()
+        {
+            var ms = new MovingStatistics(1, new[] { 0.0, -0.0 });
+
+            Assert.AreEqual(double.NegativeInfinity, 1.0 / ms.Minimum);
+            Assert.AreEqual(double.NegativeInfinity, 1.0 / ms.Maximum);
+        }
+
+        [TestCase(0.0, -0.0)]
+        [TestCase(-0.0, 0.0)]
+        public void TiedZerosAfterNaNMatchAFreshWindow(double first, double second)
+        {
+            var ms = new MovingStatistics(2, new[] { double.NaN, first, second });
+            var fresh = new MovingStatistics(2, new[] { first, second });
+
+            Assert.AreEqual(1.0 / fresh.Minimum, 1.0 / ms.Minimum);
+            Assert.AreEqual(1.0 / fresh.Maximum, 1.0 / ms.Maximum);
+
+            var more = new[] { -1.0, first, second };
+            ms.PushRange(more);
+            fresh.PushRange(more);
+            Assert.AreEqual(1.0 / fresh.Minimum, 1.0 / ms.Minimum);
+            Assert.AreEqual(1.0 / fresh.Maximum, 1.0 / ms.Maximum);
+        }
+
+        [Test]
+        public void TiedZerosKeepTheirSignAcrossInfinity()
+        {
+            var positive = new MovingStatistics(3, new[] { 1.0, 0.0, double.PositiveInfinity, -0.0 });
+            var negative = new MovingStatistics(3, new[] { -1.0, -0.0, double.NegativeInfinity, 0.0 });
+
+            Assert.AreEqual(double.PositiveInfinity, 1.0 / positive.Minimum);
+            Assert.AreEqual(double.NegativeInfinity, 1.0 / negative.Maximum);
+        }
+
         [Test]
         public void StabilityTest()
         {
