@@ -405,7 +405,7 @@ namespace MathNet.Numerics.Statistics
             var k = data.Length / 2;
             return data.Length.IsOdd()
                 ? SelectInplace(data, k)
-                : (SelectInplace(data, k - 1) + SelectInplace(data, k)) / 2.0f;
+                : (float)Midpoint(SelectInplace(data, k - 1), SelectInplace(data, k));
         }
 
         /// <summary>

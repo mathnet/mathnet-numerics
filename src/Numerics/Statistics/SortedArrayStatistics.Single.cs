@@ -91,7 +91,7 @@ namespace MathNet.Numerics.Statistics
             var k = data.Length/2;
             return data.Length.IsOdd()
                 ? data[k]
-                : (data[k - 1] + data[k])/2.0f;
+                : (float)ArrayStatistics.Midpoint(data[k - 1], data[k]);
         }
 
         /// <summary>

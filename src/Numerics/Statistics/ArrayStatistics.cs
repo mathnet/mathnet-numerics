@@ -415,7 +415,7 @@ namespace MathNet.Numerics.Statistics
             var k = data.Length/2;
             return data.Length.IsOdd()
                 ? SelectInplace(data, k)
-                : (SelectInplace(data, k - 1) + SelectInplace(data, k))/2.0;
+                : Midpoint(SelectInplace(data, k - 1), SelectInplace(data, k));
         }
 
         /// <summary>
@@ -658,6 +658,13 @@ namespace MathNet.Numerics.Statistics
                 default:
                     throw new NotSupportedException();
             }
+        }
+
+        internal static double Midpoint(double lower, double upper)
+        {
+            // Halving first avoids overflow but can lose subnormal values.
+            double sum = lower + upper;
+            return double.IsInfinity(sum) ? lower/2 + upper/2 : sum/2;
         }
 
         static double SelectInplace(double[] workingData, int rank)
