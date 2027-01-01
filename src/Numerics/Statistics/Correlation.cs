@@ -208,7 +208,8 @@ namespace MathNet.Numerics.Statistics
                 }
             }
 
-            return r/Math.Sqrt(varA*varB);
+            // The product of the variances can overflow or underflow before taking the root.
+            return r/(Math.Sqrt(varA)*Math.Sqrt(varB));
         }
 
         /// <summary>
@@ -271,7 +272,7 @@ namespace MathNet.Numerics.Statistics
                     throw new ArgumentOutOfRangeException(nameof(weights), "The array arguments must have the same length.");
                 }
             }
-            return covariance/Math.Sqrt(varA*varB);
+            return covariance/(Math.Sqrt(varA)*Math.Sqrt(varB));
         }
 
         /// <summary>
