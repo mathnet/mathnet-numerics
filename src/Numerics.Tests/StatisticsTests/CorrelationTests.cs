@@ -50,6 +50,22 @@ namespace MathNet.Numerics.Tests.StatisticsTests
         /// </summary>
         readonly IDictionary<string, StatTestData> _data = new Dictionary<string, StatTestData>();
 
+        [TestCase(1e100)]
+        [TestCase(1e-100)]
+        public void PearsonIsInvariantToScale(double scale)
+        {
+            double[] a = { 1, 2, 3, 4, 5 };
+            double[] b = { 2, 1, 4, 3, 6 };
+            double[] weights = { 1, 2, 1, 2, 1 };
+            var scaledA = a.Select(x => x*scale);
+            var scaledB = b.Select(x => x*scale);
+
+            Assert.That(Correlation.Pearson(scaledA, scaledB),
+                Is.EqualTo(Correlation.Pearson(a, b)).Within(1e-14));
+            Assert.That(Correlation.WeightedPearson(scaledA, scaledB, weights),
+                Is.EqualTo(Correlation.WeightedPearson(a, b, weights)).Within(1e-14));
+        }
+
         /// <summary>
         /// Initializes a new instance of the CorrelationTests class.
         /// </summary>
