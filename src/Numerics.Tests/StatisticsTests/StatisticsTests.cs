@@ -795,6 +795,32 @@ namespace MathNet.Numerics.Tests.StatisticsTests
             Assert.AreEqual(0.2d, SortedArrayStatistics.Median(odd), 1e-14);
         }
 
+        [TestCase(double.MaxValue, double.MaxValue, double.MaxValue)]
+        [TestCase(-double.MaxValue, -double.MaxValue/2, -double.MaxValue*0.75)]
+        [TestCase(-double.MaxValue, double.MaxValue, 0d)]
+        [TestCase(double.Epsilon, double.Epsilon, double.Epsilon)]
+        public void MedianOfExtremePair(double lower, double upper, double expected)
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.AreEqual(expected, Statistics.Median(new[] { upper, lower }));
+                Assert.AreEqual(expected, SortedArrayStatistics.Median(new[] { lower, upper }));
+            });
+        }
+
+        [TestCase(float.MaxValue, float.MaxValue, float.MaxValue)]
+        [TestCase(-float.MaxValue, -float.MaxValue/2, -float.MaxValue*0.75f)]
+        [TestCase(-float.MaxValue, float.MaxValue, 0f)]
+        [TestCase(float.Epsilon, float.Epsilon, float.Epsilon)]
+        public void MedianOfExtremePairSingle(float lower, float upper, float expected)
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.AreEqual(expected, Statistics.Median(new[] { upper, lower }));
+                Assert.AreEqual(expected, SortedArrayStatistics.Median(new[] { lower, upper }));
+            });
+        }
+
         [Test]
         public void MedianOnLongConstantSequence()
         {
